@@ -295,12 +295,34 @@ input:focus,select:focus,textarea:focus{background:rgba(12,18,38,.86);transform:
   *{animation:none!important;transition:none!important}
   .reveal{opacity:1;transform:none}
 }
+*{animation:none!important;transition:none!important}
+html{scroll-behavior:auto}
+body::after,.grid-bg,.aurora,#progress{display:none!important}
+header,header.scrolled{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--line)}
+.reveal{opacity:1!important;transform:none!important;filter:none!important}
+.track{width:100%;justify-content:center;flex-wrap:wrap}
+.card,.plan,.why .item,.contact-box,.faq details,.chip,.fab,.btn,
+input,select,textarea{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card:hover,.plan:hover,.why .item:hover,.contact-box:hover,.btn:hover,.btn:active,
+.fab:active,.burger:active,.card:hover .icon,.why .item:hover em,
+input:focus,select:focus,textarea:focus{transform:none!important;box-shadow:none!important}
+.card::before,.plan::before,.why .item::before,.contact-box::before,
+.btn::after,.screen::before,.fab::before,nav ul a::after{display:none!important}
+.btn:hover{background-position:0 0}
+.typed{animation:blink 1s step-end infinite!important}
+.phone{animation:phone 7s ease-in-out infinite!important}
+.codeline .cur{display:inline-block!important;animation:blink2 .9s step-end infinite!important}
+#rain{display:block!important;position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.18}
+main,footer{position:relative;z-index:1}
+@media(max-width:900px){.phone{animation-duration:10s!important}}
+@media(prefers-reduced-motion:reduce){
+  .typed,.phone,.codeline .cur{animation:none!important}
+  .codeline .cur,#rain{display:none!important}
+}
 </style>
 </head>
 <body>
-<div id="progress"></div>
-
-<div class="grid-bg"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
 
 <header id="header">
   <div class="container">
@@ -327,10 +349,10 @@ input:focus,select:focus,textarea:focus{background:rgba(12,18,38,.86);transform:
   <section class="hero" id="home">
     <div class="container">
       <div>
-        <div class="codeline"><span class="pr">&gt;_</span><span id="codeTyped"></span><i class="cur"></i></div>
+        <div class="codeline"><span class="pr">&gt;_</span><span id="codeTyped">تصميم التطبيقات</span><i class="cur"></i></div>
         <br>
         <div class="badge"><span></span> نستقبل مشاريع جديدة الآن</div>
-        <h1>نحوّل فكرتك إلى<br><span class="grad-text typed" id="typed"></span></h1>
+        <h1>نحوّل فكرتك إلى<br><span class="grad-text typed" id="typed">تطبيق موبايل احترافي</span></h1>
         <p class="lead">معانا في Codex (كودكس) نصمم ونطوّر تطبيقات سريعة وجذابة وسهلة الاستخدام، من أول فكرة حتى التسليم.</p>
         <div class="actions">
           <a href="#contact" class="btn">احصل على استشارة مجانية ←</a>
@@ -358,11 +380,8 @@ input:focus,select:focus,textarea:focus{background:rgba(12,18,38,.86);transform:
   <div class="marquee" aria-hidden="true">
     <div class="track">
       <span>Kotlin</span><span>Jetpack Compose</span><span>Flutter</span><span>Firebase</span><span>Figma</span><span>REST APIs</span><span>Room DB</span>
-      <span>Kotlin</span><span>Jetpack Compose</span><span>Flutter</span><span>Firebase</span><span>Figma</span><span>REST APIs</span><span>Room DB</span>
     </div>
   </div>
-<div class="aurora"><i></i><i></i><i></i></div>
-
   <section id="services">
     <div class="container">
       <span class="eyebrow reveal">خدماتنا</span>
@@ -602,14 +621,10 @@ var CONFIG = {
   $('#year').textContent = new Date().getFullYear();
   $('#fab').href = 'https://wa.me/' + CONFIG.whatsapp;
 
-  /* هيدر + شريط التقدم + القائمة النشطة */
-  var header = $('#header'), prog = $('#progress');
+  /* القائمة النشطة */
   var links = document.querySelectorAll('#menu a');
   var secs = Array.prototype.map.call(links, function(a){return document.querySelector(a.getAttribute('href'))});
   function onScroll(){
-    var y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
-    header.classList.toggle('scrolled', y > 20);
-    prog.style.width = (y / h * 100) + '%';
     var cur = 0;
     secs.forEach(function(s,i){ if (s && s.getBoundingClientRect().top < 140) cur = i; });
     links.forEach(function(a,i){ a.classList.toggle('active', i === cur); });
@@ -619,35 +634,63 @@ var CONFIG = {
   $('#burger').onclick = function(){ $('#menu').classList.toggle('open') };
   links.forEach(function(a){ a.addEventListener('click', function(){ $('#menu').classList.remove('open') }) });
 
-  /* ظهور عند التمرير */
-  var io = new IntersectionObserver(function(es){
-    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target) } });
-  }, {threshold:.15});
-  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el) });
-
-  /* كتابة تلقائية */
+  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var words = ['تطبيق موبايل احترافي','تطبيق ويب قوي','متجر إلكتروني متكامل','منتج رقمي ناجح'];
-  var t = $('#typed'), wi = 0, ci = 0, del = false;
-  (function type(){
-    var w = words[wi];
-    t.textContent = w.slice(0, ci);
-    if (!del && ci < w.length) { ci++; setTimeout(type, 90) }
-    else if (!del) { del = true; setTimeout(type, 1600) }
-    else if (ci > 0) { ci--; setTimeout(type, 45) }
-    else { del = false; wi = (wi + 1) % words.length; setTimeout(type, 300) }
-  })();
+  var typed = $('#typed');
+  if (!prefersReducedMotion){
+    var wi = 0, ci = 0, deleting = false;
+    (function type(){
+      var word = words[wi];
+      typed.textContent = word.slice(0, ci);
+      if (!deleting && ci < word.length) { ci++; setTimeout(type, 90) }
+      else if (!deleting) { deleting = true; setTimeout(type, 1600) }
+      else if (ci > 0) { ci--; setTimeout(type, 45) }
+      else { deleting = false; wi = (wi + 1) % words.length; setTimeout(type, 300) }
+    })();
 
-  /* سطر الكود: يكتب "تصميم التطبيقات" ثم يمسحها ويكتب "by Codex" */
-  var seq = ['تصميم التطبيقات', 'by Codex'];
-  var ct = $('#codeTyped'), si = 0, k = 0, dl = false;
-  (function codeType(){
-    var w = seq[si];
-    ct.textContent = w.slice(0, k);
-    if (!dl && k < w.length) { k++; setTimeout(codeType, 110) }
-    else if (!dl) { dl = true; setTimeout(codeType, 1500) }
-    else if (k > 0) { k--; setTimeout(codeType, 60) }
-    else { dl = false; si = (si + 1) % seq.length; setTimeout(codeType, 350) }
-  })();
+    var canvas = document.getElementById('rain');
+    var context = canvas.getContext('2d');
+    var fontSize = 16, drops = [], lastFrame = 0;
+    function resizeRain(){
+      var ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(window.innerWidth * ratio);
+      canvas.height = Math.floor(window.innerHeight * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      drops = Array(Math.ceil(window.innerWidth / fontSize)).fill(1);
+    }
+    function drawRain(time){
+      if (time - lastFrame > 55){
+        lastFrame = time;
+        context.fillStyle = 'rgba(5,6,15,.12)';
+        context.fillRect(0, 0, window.innerWidth, window.innerHeight);
+        context.font = fontSize + 'px monospace';
+        drops.forEach(function(y, i){
+          var char = '01{}[]<>/+-'.charAt(Math.floor(Math.random() * 11));
+          context.fillStyle = Math.random() > .96 ? '#7c9bff' : '#2fe0ac';
+          context.fillText(char, i * fontSize, y * fontSize);
+          if (y * fontSize > window.innerHeight && Math.random() > .975) drops[i] = 0;
+          else drops[i]++;
+        });
+      }
+      requestAnimationFrame(drawRain);
+    }
+    resizeRain();
+    window.addEventListener('resize', resizeRain);
+    requestAnimationFrame(drawRain);
+  }
+
+  var codeText = $('#codeTyped');
+  if (!prefersReducedMotion){
+    var codeLines = ['تصميم التطبيقات', 'by Codex'], lineIndex = 0, letterIndex = 0, erase = false;
+    (function typeCode(){
+      var line = codeLines[lineIndex];
+      codeText.textContent = line.slice(0, letterIndex);
+      if (!erase && letterIndex < line.length) { letterIndex++; setTimeout(typeCode, 110) }
+      else if (!erase) { erase = true; setTimeout(typeCode, 1500) }
+      else if (letterIndex > 0) { letterIndex--; setTimeout(typeCode, 60) }
+      else { erase = false; lineIndex = (lineIndex + 1) % codeLines.length; setTimeout(typeCode, 350) }
+    })();
+  }
 
   /* تحميل مشاريع إضافية من لوحة الأدمن (projects.json) - مرة واحدة بس لما القسم يظهر */
   var projSection = document.getElementById('projects'), projLoaded = false;
